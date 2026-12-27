@@ -1,20 +1,13 @@
-# Assignment 4 | Wisconsin breast cancer clustering
+# Assignment 4 · Wisconsin breast cancer clustering
 
-Mazen Zanaty 9326 · Halla Elgammal 9292
+Mazen Zanaty 9326 and Halla Elgammal 9292
 
-## Running the notebook
+Open Assignment4.ipynb next to cancer.csv. Run all cells in order with Python 3, NumPy and Matplotlib. The report in the submission ZIP summarizes the fixed seed run.
 
-Open Assignment4.ipynb beside cancer.csv in a Python 3 Jupyter kernel with NumPy and Matplotlib. Run all cells in order to regenerate Report.pdf. The last cell closes the PDF. The full sweep can take several minutes on a laptop.
+## Method
 
-## Data and design
-
-The [UCI Wisconsin Diagnostic dataset](https://doi.org/10.24432/C5DW2B) by Wolberg, Mangasarian, Street and Street (CC BY 4.0) is included in [CSV format](https://github.com/scikit-learn/scikit-learn/blob/main/sklearn/datasets/data/breast_cancer.csv). The first line describes the file. Each remaining row contains 30 measurements followed by diagnosis (0 malignant, 1 benign). No identifier enters the model. All 569 rows are complete. The loader replaces missing measurements with column medians before z-scoring with population standard deviations.
-
-This is a descriptive analysis of one sample. We use diagnoses only after clustering for external scores and confusion matrices. The silhouette maximum on the original data fixes k across all six experiments. Within each experiment we select the highest mean silhouette across seeds 42 through 51. The external ARI ranking is shown separately for interpretation.
-
-## Settings
-
-- K-Means tests k from 1 to 8 with ten K-Means++ starts and keeps minimum inertia for each k. Silhouette starts at 2. Gap uses 15 uniform reference samples from the feature bounding box (seed 42), ten starts each. Maximum center shift in aggregate Frobenius norm is tested against 1e-5 with 200 updates allowed.
-- EM starts from K-Means++ assignments. It uses a 1e-5 diagonal ridge, a 1e-12 responsibility floor and a 1e-5 per-row log likelihood change threshold with a limit of 150 steps. The information criteria sweep uses seeds 42 to 44 for each covariance and k from 1 to 8.
-- PCA uses all covariance eigenvectors in descending order. Both reductions test 2, 5, 10, 15 and 20 dimensions. The network uses 30–64–48–32–d–32–48–64–30 units, tanh hidden layers and linear bottleneck and output. We use zero biases, Gaussian weights with variance 2/(fan-in + fan-out), shuffled batches of 32, 120 epochs, L2 weight penalty 0.0001 and learning rate 0.13/(1 + epoch/40) starting at epoch zero.
-- For both reductions GMM uses the same representation as K-Means for each seed. Time includes reduction and fitting, excluding metrics and parameter searches. WCSS and density criteria depend on feature space. Compare them within the same representation. Lower DB, WCSS, MSE, BIC and AIC are preferable. Higher silhouette, CH, ARI, NMI, purity, explained variance and likelihood are preferable within their appropriate comparisons.
+- Load the [UCI diagnostic dataset](https://doi.org/10.24432/C5DW2B) by Wolberg et al. (CC BY 4.0) from the included [CSV copy](https://github.com/scikit-learn/scikit-learn/blob/main/sklearn/datasets/data/breast_cancer.csv). The last column holds diagnosis. Zero means malignant and one means benign.
+- Standardize all 30 measurements. Use seed 42 throughout. Compare k from 1 to 5, with silhouette starting at 2. Use five uniform reference samples for gap. The two-cluster formulas and matrices are specific to this dataset and the selected k.
+- K-Means uses K-Means++ except in the random comparison. Stop at 200 updates or center movement below 0.00001. GMM starts from K-Means. Stop after 150 steps or an average log likelihood change below 0.00001. Add 0.00001 to covariance diagonals and floor membership weights at 1e-12.
+- Use dimensions 2, 5, 10, 15 and 20. PCA sorts the covariance eigenvectors by decreasing eigenvalue. The network uses 30, 64, 48, 32, d, 32, 48, 64 and 30 units. Hidden layers use tanh with a linear code and output. Weights are Gaussian with variance 2/(input width + output width). Biases start at zero. Train for 60 epochs with batches of 32, L2 coefficient 0.0001 and rate 0.13/(1 + epoch/40).
+- Compare covariance types by BIC within each representation. Compare dimensions by silhouette. Diagnosis is used only for evaluation. The confusion matrices show the highest observed ARI in each algorithm family.
